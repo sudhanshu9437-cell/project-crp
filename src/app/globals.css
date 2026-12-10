@@ -194,6 +194,25 @@
   }
   html {
     @apply font-sans;
+    /* Scrollbar in the site's cream background, with a maroon-tinted thumb */
+    scrollbar-color: color-mix(in oklch, var(--primary) 45%, var(--sand))
+      var(--sand);
+  }
+  /* Safari (and older Chromium) ignore scrollbar-color */
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--sand);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in oklch, var(--primary) 45%, var(--sand));
+    border: 3px solid var(--sand);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--primary);
   }
   h1,
   h2,

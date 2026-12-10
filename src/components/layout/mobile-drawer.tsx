@@ -4,6 +4,10 @@ import { useState } from "react";
 import Link from "next/link";
 import { Menu } from "lucide-react";
 
+import {
+  isNavLinkActive,
+  useActiveNavHref,
+} from "@/components/layout/use-active-nav-href";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -14,10 +18,12 @@ import {
 } from "@/components/ui/sheet";
 import { navLinks, registerLink } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
+import { cn } from "@/lib/utils";
 
 export function MobileDrawer() {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+  const activeHref = useActiveNavHref();
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -52,7 +58,13 @@ export function MobileDrawer() {
                     key={child.href}
                     href={child.href}
                     onClick={close}
-                    className="hover:text-primary hover:bg-muted block rounded-md py-2.5 pr-3 pl-6 text-base font-normal text-gray-700"
+                    aria-current={
+                      child.href === activeHref ? "page" : undefined
+                    }
+                    className={cn(
+                      "hover:text-primary hover:bg-muted block rounded-md py-2.5 pr-3 pl-6 text-base font-normal text-gray-700",
+                      child.href === activeHref && "text-primary"
+                    )}
                   >
                     {child.label}
                   </Link>
@@ -63,7 +75,13 @@ export function MobileDrawer() {
                 key={link.href}
                 href={link.href}
                 onClick={close}
-                className="hover:text-primary hover:bg-muted block rounded-md border-b border-gray-100 px-3 py-3 text-base font-normal text-gray-700"
+                aria-current={
+                  isNavLinkActive(link, activeHref) ? "page" : undefined
+                }
+                className={cn(
+                  "hover:text-primary hover:bg-muted block rounded-md border-b border-gray-100 px-3 py-3 text-base font-normal text-gray-700",
+                  isNavLinkActive(link, activeHref) && "text-primary"
+                )}
               >
                 {link.label}
               </Link>

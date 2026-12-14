@@ -3,15 +3,21 @@ import { MobileDrawer } from "@/components/layout/mobile-drawer";
 import { NavbarFrame } from "@/components/layout/navbar-frame";
 import { Container } from "@/components/shared/container";
 import { SiteLogo } from "@/components/shared/site-logo";
+import { cn } from "@/lib/utils";
 
 export function Navbar() {
-  // Always pinned to the top with a solid background, so content scrolling
-  // underneath doesn't show through. On hero pages, while at the very top, it is
-  // a gold glow that fades from the top edge down, with a very light blur
-  // (see NavbarFrame and the `on-hero` variant in globals.css).
   return (
-    <NavbarFrame className="on-hero:border-transparent on-hero:bg-transparent on-hero:from-brand-light/55 on-hero:via-brand-light/20 on-hero:bg-linear-to-b on-hero:bg-no-repeat on-hero:to-transparent on-hero:backdrop-blur-[2px] on-hero:shadow-none z-40 w-full border-b border-gray-100 bg-white shadow-sm transition-[background-color,border-color,box-shadow] duration-300">
-      <Container className="flex h-20 max-w-none items-center justify-between gap-6 lg:px-6">
+    <NavbarFrame
+      className={cn(
+        // Sticky on normal pages; fixed on hero pages so it floats over the photo
+        "sticky top-0 z-40 w-full transition-[background-color,box-shadow] duration-300 data-hero-page:fixed",
+        // Solid white bar on standard pages and once the hero is scrolled past
+        "border-b border-gray-200/80 bg-white shadow-sm",
+        // At the top of the hero: no background, just a faint shade for legibility
+        "on-hero:border-transparent on-hero:bg-transparent on-hero:shadow-none on-hero:bg-linear-to-b on-hero:bg-origin-border on-hero:from-black/45 on-hero:to-transparent"
+      )}
+    >
+      <Container className="flex h-20 max-w-none items-center justify-between gap-4 lg:px-8">
         <SiteLogo />
 
         {/* Desktop menu */}

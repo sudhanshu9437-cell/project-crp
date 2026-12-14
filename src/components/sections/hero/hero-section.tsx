@@ -1,125 +1,143 @@
 import Link from "next/link";
-import { Calendar, Camera, MapPin, MonitorSmartphone } from "lucide-react";
+import { ArrowRight, Calendar, MapPin } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 import { HeroMarquee } from "@/components/sections/hero/hero-marquee";
 import { HeroSlideshow } from "@/components/sections/hero/hero-slideshow";
 import { Container } from "@/components/shared/container";
 import { siteConfig } from "@/config/site";
-import { heroActions, heroSlides, photoGalleryHref } from "@/data/hero";
+import { heroActions, heroSlides } from "@/data/hero";
+import type { HeroAction } from "@/types/hero";
 import { cn } from "@/lib/utils";
 
 interface HeroFact {
   label: string;
   value: string;
+  subValue?: string;
   icon: LucideIcon;
 }
 
 const facts: HeroFact[] = [
   { label: "Date", value: siteConfig.dates, icon: Calendar },
   { label: "Location", value: siteConfig.venue, icon: MapPin },
-  { label: "Mode", value: siteConfig.mode, icon: MonitorSmartphone },
 ];
 
-const actionClass = {
-  solid: "border-brand-light/70 bg-primary hover:bg-brand-hover",
-  outline: "border-white/60 bg-white/5 hover:bg-white/15",
+const actionClass: Record<HeroAction["variant"], string> = {
+  crimson:
+    "border-[#A83242] bg-[#7D1D2B] text-white shadow-lg shadow-black/25 hover:bg-[#932334]",
+  brown:
+    "border-[#5A342B]/70 bg-[#2C1814]/85 text-white backdrop-blur-md hover:border-white/75 hover:bg-white hover:font-medium hover:text-[#241210] focus-visible:border-white/75 focus-visible:bg-white focus-visible:font-medium focus-visible:text-[#241210]",
+  light:
+    "border-white/75 bg-white text-[#241210] font-medium shadow-lg shadow-black/20 hover:bg-[#F7EFEA]",
 };
-
-const isExternal = photoGalleryHref.startsWith("http");
 
 export function HeroSection() {
   return (
-    // The navbar sits transparently on top of this section (see heroPaths).
-    // Hero + scrolling band together fill exactly one screen.
-    <section className="flex min-h-svh flex-col">
-      <div className="relative isolate flex flex-1 items-center overflow-hidden bg-black">
+    <section className="flex min-h-svh flex-col bg-black lg:h-svh lg:min-h-[620px]">
+      <div className="relative isolate flex flex-1 items-center overflow-hidden">
+        {/* 1. Crossfading Campus & Event Background */}
         <HeroSlideshow slides={heroSlides} />
-        {/* Dark overlay so the text stays readable over the photos */}
+
+        {/* 2. Neutral dark shade so the text stays readable over the photos */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-black/45 lg:bg-linear-to-r lg:from-black/60 lg:via-black/35 lg:to-black/10"
+          className="absolute inset-0 -z-20 bg-linear-to-r from-black/60 via-black/35 to-black/10"
         />
 
-        <Container className="max-w-none pt-24 pb-10 [text-shadow:0_1px_12px_rgb(0_0_0/0.45)] lg:px-6">
-          {/* Text uses the left ~75% so the right of the photo stays clear */}
-          <div className="lg:max-w-[75%]">
-            <h1 className="font-heading text-2xl leading-[1.15] font-medium tracking-[-0.02em] text-white sm:text-3xl lg:text-4xl xl:text-[2.75rem] 2xl:text-5xl">
-              {siteConfig.title}{" "}
-              <span className="from-brand-bright via-brand-light to-brand-soft bg-linear-to-r bg-clip-text whitespace-nowrap text-transparent drop-shadow-[0_2px_10px_rgb(0_0_0/0.45)] [text-shadow:none]">
-                {siteConfig.shortName} {siteConfig.year}
-              </span>
-            </h1>
+        <Container className="w-full max-w-none pt-24 pb-6 sm:pt-28 sm:pb-8 lg:px-8">
+          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-8">
+            {/* LEFT COLUMN: Unbolded Left-to-Middle Typography, Metadata & CTAs */}
+            <div className="max-w-4xl lg:col-span-9">
+              {/* Organiser line */}
+              <p className="flex items-center gap-3 text-[11px] font-medium tracking-[0.3em] text-[#E8C39E] uppercase sm:text-xs">
+                <span aria-hidden="true" className="h-px w-10 bg-[#E2B15B]" />
+                {siteConfig.organizer.department} · {siteConfig.venue}
+              </p>
 
-            <p className="text-sand/95 mt-4 text-lg font-normal sm:text-xl lg:text-2xl">
-              {siteConfig.subtitle}
-            </p>
-
-            <p className="text-sand/80 mt-3 text-sm leading-relaxed sm:text-base lg:text-lg">
-              {siteConfig.description}
-            </p>
-          </div>
-
-          <dl className="mt-10 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-0">
-            {facts.map(({ label, value, icon: Icon }, i) => (
-              <div
-                key={label}
-                className={cn(
-                  "flex items-center gap-3 sm:pr-5",
-                  i > 0 && "sm:border-l sm:border-white/25 sm:pl-5"
-                )}
-              >
-                <div className="border-brand-hover/60 bg-brand-deep/75 flex size-10 shrink-0 items-center justify-center rounded-lg border sm:size-11">
-                  <Icon className="text-brand-light size-5" />
-                </div>
-                <div>
-                  <dt className="text-brand-soft text-[0.65rem] font-medium tracking-[0.18em] uppercase">
-                    {label}
-                  </dt>
-                  <dd className="text-base font-medium tracking-tight text-white sm:text-lg">
-                    {value}
-                  </dd>
-                </div>
-              </div>
-            ))}
-          </dl>
-
-          <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-            {heroActions.map((action) => (
-              <Link
-                key={action.href}
-                href={action.href}
-                className={cn(
-                  "relative rounded-md border px-5 py-2.5 text-center text-sm font-medium text-white transition-colors sm:text-base",
-                  actionClass[action.variant]
-                )}
-              >
-                {action.label}
-                {action.live && (
-                  <span className="border-brand-soft bg-sand text-primary absolute -top-3 -right-2.5 flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium tracking-wider shadow">
-                    <span className="relative flex size-2">
-                      <span className="bg-moss absolute inline-flex size-full animate-ping rounded-full opacity-75" />
-                      <span className="bg-moss relative inline-flex size-2 rounded-full" />
-                    </span>
-                    LIVE
+              {/* Short name (large) + full conference title */}
+              <h1 className="font-heading mt-5">
+                <span className="block text-5xl leading-none font-bold tracking-tight text-white sm:text-6xl lg:text-7xl xl:text-[5.5rem]">
+                  {siteConfig.shortName}{" "}
+                  <span className="from-brand-bright to-brand-light bg-linear-to-r bg-clip-text font-semibold text-transparent">
+                    {siteConfig.year}
                   </span>
-                )}
-              </Link>
-            ))}
+                </span>
+                <span className="mt-4 block max-w-3xl text-xl leading-snug font-light text-white/90 sm:text-2xl lg:text-3xl">
+                  {siteConfig.title}
+                </span>
+              </h1>
+
+              {/* Subtitle */}
+              <p className="mt-5 border-l-2 border-[#E2B15B] pl-4 text-sm font-medium tracking-[0.12em] text-[#F5DEC6] uppercase sm:text-base">
+                {siteConfig.subtitle}
+              </p>
+
+              {/* Description */}
+              <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/75 sm:text-lg">
+                {siteConfig.description}
+              </p>
+
+              {/* Metadata Cards (Date, Location) */}
+              <dl className="mt-7 flex flex-wrap gap-3">
+                {facts.map(({ label, value, icon: Icon }) => (
+                  <div
+                    key={label}
+                    className="flex w-full items-center gap-3 rounded-xl border border-white/15 bg-[#2B1714]/80 py-3 pr-6 pl-3 backdrop-blur-md transition-colors hover:border-[#E8C39E]/45 sm:w-auto"
+                  >
+                    <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-[#E8C39E]/30 bg-[#4A1B20]/80">
+                      <Icon className="size-4 text-[#F3C69F]" />
+                    </div>
+                    <div className="min-w-0">
+                      <dt className="text-[10px] font-medium tracking-[0.16em] text-[#DFC4B0] uppercase">
+                        {label}
+                      </dt>
+                      <dd className="truncate text-sm font-normal text-white sm:text-base">
+                        {value}
+                      </dd>
+                    </div>
+                  </div>
+                ))}
+              </dl>
+
+              {/* Action Buttons */}
+              <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                {heroActions.map((action, idx) => {
+                  const isSecondaryWhiteOnHover =
+                    action.variant === "light" || action.variant === "brown";
+
+                  return (
+                    <Link
+                      key={action.href}
+                      href={action.href}
+                      className={cn(
+                        "relative inline-flex items-center justify-center gap-2 rounded-lg border px-5 py-2.5 text-sm font-normal transition-all duration-200 sm:text-base",
+                        isSecondaryWhiteOnHover
+                          ? actionClass.brown
+                          : actionClass[action.variant]
+                      )}
+                    >
+                      <span>{action.label}</span>
+                      {idx === 0 && <ArrowRight className="size-4" />}
+
+                      {action.live && (
+                        <span className="absolute -top-2.5 -right-2 flex items-center gap-1.5 rounded-full border border-[#E8C39E]/50 bg-[#241210] px-2 py-0.5 text-[10px] font-medium tracking-wider text-white shadow-md">
+                          <span className="relative flex size-1.5">
+                            <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                            <span className="relative inline-flex size-1.5 rounded-full bg-emerald-400" />
+                          </span>
+                          LIVE
+                        </span>
+                      )}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </Container>
-
-        {/* Photo gallery tab, pinned to the right edge; blinks and ripples to draw the eye */}
-        <a
-          href={photoGalleryHref}
-          {...(isExternal && { target: "_blank", rel: "noopener noreferrer" })}
-          className="bg-primary hover:bg-brand-hover border-brand-soft/70 animate-blink-wave absolute top-1/2 right-0 hidden -translate-y-1/2 items-center gap-2 rounded-l-xl border-2 border-r-0 py-3 pr-3 pl-3.5 text-sm font-semibold tracking-wide text-white uppercase shadow-lg transition-colors hover:[animation-play-state:paused] motion-reduce:animate-none sm:flex"
-        >
-          <Camera className="size-4" />
-          Photo Gallery
-        </a>
       </div>
 
+      {/* Bottom Partner & Conference Ticker */}
       <HeroMarquee />
     </section>
   );
